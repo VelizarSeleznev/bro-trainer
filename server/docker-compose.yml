@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bro
+      POSTGRES_PASSWORD: bro
+      POSTGRES_DB: bro
+    ports:
+      - "5432:5432"
+    volumes:
+      - bro_postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://bro:bro@postgres:5432/bro
+      REDIS_URL: redis://redis:6379/0
+      AUTO_CREATE_TABLES: "false"
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8080
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "${BRO_TRAINER_API_PORT:-18080}:8080"
+
+volumes:
+  bro_postgres_data:
